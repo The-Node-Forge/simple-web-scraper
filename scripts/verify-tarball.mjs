@@ -87,7 +87,7 @@ try {
       ]).trim();
       if (out !== pkg.version) failures.push(`${bin} --version printed "${out}"`);
     } catch (err) {
-      failures.push(`${bin} --version: ${firstLine(err.stderr)}`);
+      failures.push(`${bin} --version: ${firstLine(err.stderr || err.message)}`);
     }
   }
 } finally {
