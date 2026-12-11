@@ -9,6 +9,7 @@ const options: ScraperOptions = {
   usePuppeteer: false,
   blockPrivateNetworks: true,
   rules: { title: 'h1' },
+  launchOptions: { args: ['--no-sandbox'], headless: true },
 };
 const scraper: WebScraper = new WebScraperDefault(options);
 void scraper.scrape('https://example.com');

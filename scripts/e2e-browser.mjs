@@ -36,9 +36,11 @@ const server = http.createServer((req, res) => {
   res.end(`<!doctype html>
     <h1 id="title"></h1>
     <p class="static">static text</p>
+    <p id="viewport"></p>
     <img src="http://127.0.0.1:${port}/secret.png">
     <script>
       document.getElementById('title').textContent = 'rendered by JS';
+      document.getElementById('viewport').textContent = String(window.innerWidth);
       fetch('http://127.0.0.1:${port}/secret').catch(() => {});
     </script>`);
 });
@@ -80,6 +82,21 @@ try {
   check(
     secretHits === 0,
     `with blockPrivateNetworks, the page's private requests are aborted (${secretHits} hits)`,
+  );
+
+  const viewportRules = { width: '#viewport' };
+  const defaultView = await new WebScraper({
+    throttle: 0,
+    rules: viewportRules,
+  }).scrape(pageUrl);
+  const customView = await new WebScraper({
+    throttle: 0,
+    rules: viewportRules,
+    launchOptions: { defaultViewport: { width: 777, height: 555 } },
+  }).scrape(pageUrl);
+  check(
+    customView.width === '777' && defaultView.width !== '777',
+    `launchOptions reach Chrome (viewport ${defaultView.width} by default, ${customView.width} with launchOptions)`,
   );
 
   const blockedStart = await new WebScraper({
