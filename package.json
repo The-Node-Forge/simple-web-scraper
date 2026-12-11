@@ -1,6 +1,6 @@
 {
   "name": "@the-node-forge/simple-web-scraper",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Extracts structured data from web pages for automation, research, or aggregation.",
   "exports": {
     ".": {
