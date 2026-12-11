@@ -4,6 +4,28 @@ description: A detailed changelog.
 sidebar_position: 5
 ---
 
+### v2.1.0 - 2026-12-11
+
+**Security Updates:**
+
+- New opt-in `blockPrivateNetworks` option guards against SSRF. When enabled,
+  requests to loopback, private, link-local (e.g. cloud metadata `169.254.169.254`),
+  CGNAT, multicast and reserved addresses are refused, including hostnames that
+  resolve to them, redirects, IPv4-mapped IPv6 and numeric host forms. With
+  Puppeteer, every request the page makes is screened. Off by default; enable it when
+  scraping URLs you don't control. See the README for limitations.
+- Requires `puppeteer` ^25.19, which pulls a `ws` without the memory exhaustion DoS
+  (GHSA-37g9-w4hg-h9qr).
+
+**Bug Fixes:**
+
+- `exportToCSV` uses every key across rows as columns, in first-seen order.
+  Previously only the first row's keys were used and later columns were silently
+  dropped. Output is unchanged when all rows share the same keys, as scraper results
+  do.
+- `exportToCSV` writes `null`/`undefined` rows as empty cells instead of throwing
+  `Cannot convert undefined or null to object`.
+
 ### v2.0.1 - 2026-10-30
 
 **Documentation:**
