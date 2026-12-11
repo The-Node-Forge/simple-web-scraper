@@ -1,16 +1,41 @@
-import puppeteer from 'puppeteer';
+import puppeteer, { type HTTPRequest } from 'puppeteer';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+
+import {
+  assertPublicUrl,
+  blockPrivateRedirects,
+  publicOnlyLookup,
+} from './network.js';
 
 export interface ScraperOptions {
   usePuppeteer?: boolean;
   throttle?: number;
   timeout?: number; // max time in ms for a page load / HTTP request (default 30000)
   rules?: Record<string, string>; // object defining CSS selectors for extracting specific data
+  /**
+   * Refuse requests to loopback, private, link-local (e.g. cloud metadata) and other
+   * internal addresses, including redirects and, with Puppeteer, every request the
+   * page makes. Enable when scraping URLs you don't control. Default `false`.
+   */
+  blockPrivateNetworks?: boolean;
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_CONTENT_LENGTH = 10 * 1024 * 1024; // 10 MB cap on static HTML responses
+const SCREENED_PROTOCOLS = ['http:', 'https:', 'ws:', 'wss:'];
+
+async function screenRequest(request: HTTPRequest): Promise<void> {
+  const url = request.url();
+  if (SCREENED_PROTOCOLS.includes(new URL(url).protocol)) {
+    try {
+      await assertPublicUrl(url);
+    } catch {
+      return request.abort('blockedbyclient');
+    }
+  }
+  return request.continue();
+}
 
 /**
  * Only http(s) URLs are scraped. Puppeteer would otherwise happily load
@@ -33,6 +58,7 @@ export class WebScraper {
   private throttle: number;
   private timeout: number;
   private rules: Record<string, string>;
+  private blockPrivateNetworks: boolean;
 
   constructor(options: ScraperOptions = {}) {
     this.usePuppeteer =
@@ -43,6 +69,8 @@ export class WebScraper {
     this.timeout = options.timeout ?? DEFAULT_TIMEOUT_MS;
 
     this.rules = options.rules || {};
+
+    this.blockPrivateNetworks = options.blockPrivateNetworks ?? false;
   }
 
   /**
@@ -52,6 +80,7 @@ export class WebScraper {
    */
   async scrape(url: string): Promise<Record<string, unknown>> {
     assertHttpUrl(url);
+    if (this.blockPrivateNetworks) await assertPublicUrl(url);
 
     await this.delay(this.throttle); // introduce a delay before each request
 
@@ -73,6 +102,12 @@ export class WebScraper {
 
     try {
       const page = await browser.newPage();
+      if (this.blockPrivateNetworks) {
+        await page.setRequestInterception(true);
+        page.on('request', (request) =>
+          screenRequest(request).catch(() => undefined),
+        );
+      }
       await page.goto(url, { waitUntil: 'networkidle2', timeout: this.timeout }); // navigate to the URL and wait for network requests to settle
 
       const data: Record<string, unknown> = {};
@@ -102,6 +137,10 @@ export class WebScraper {
     const response = await axios.get(url, {
       timeout: this.timeout,
       maxContentLength: MAX_CONTENT_LENGTH,
+      ...(this.blockPrivateNetworks && {
+        lookup: publicOnlyLookup,
+        beforeRedirect: blockPrivateRedirects,
+      }),
     });
     const html = response.data;
     const $ = cheerio.load(html); // load the HTML into Cheerio for parsing
