@@ -35,7 +35,8 @@
     "docs:start": "npm run docs:generate && cd docs && npm start",
     "docs:clean": "rm -rf docs/build && npm run docs:generate && npm run docs:build",
     "docs:deploy": "cd docs && npm run deploy",
-    "test:package": "npm run build && node scripts/verify-tarball.mjs"
+    "test:package": "npm run build && node scripts/verify-tarball.mjs",
+    "test:browser": "npm run build && node scripts/e2e-browser.mjs"
   },
   "repository": {
     "type": "git",
