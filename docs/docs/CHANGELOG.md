@@ -4,6 +4,15 @@ description: A detailed changelog.
 sidebar_position: 5
 ---
 
+### v2.2.0 - 2026-12-11
+
+**Dependencies:**
+
+- Upgraded `puppeteer` from ^25 to ^26 (bundles a newer Chrome for Testing). The
+  Node.js requirement is unchanged (>= 22.12). Verified with a new real-browser
+  end-to-end test in CI: JS-rendered extraction and `blockPrivateNetworks` request
+  blocking work with Puppeteer 26.
+
 ### v2.1.1 - 2026-12-11
 
 **Bug Fixes:**
