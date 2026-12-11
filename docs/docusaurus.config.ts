@@ -119,6 +119,7 @@ const config: Config = {
         entryPoints: ['../src/index.ts'],
         tsconfig: '../tsconfig.cjs.json',
         out: 'docs/api',
+        entryFileName: 'index', // sidebars.ts links to api/index
         includeVersion: true,
         hideGenerator: true,
         categorizeByGroup: true,
