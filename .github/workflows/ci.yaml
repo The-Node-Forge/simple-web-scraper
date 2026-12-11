@@ -55,6 +55,11 @@ jobs:
       - name: Verify built package (types, exports from a packed tarball)
         run: npm run test:package
 
+      # Ubuntu 23.10+ blocks the unprivileged user namespaces Chrome's sandbox needs;
+      # allow them on the runner instead of launching Chrome with --no-sandbox.
+      - name: Allow Chrome's sandbox on the runner
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Browser end-to-end test (real Chrome via Puppeteer)
         run: npm run test:browser
 
