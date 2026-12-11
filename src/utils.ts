@@ -36,14 +36,16 @@ export function exportToCSV(
 ): void {
   const { preserveNulls = false, sanitizeFormulas = true } = options;
 
-  const arrData = Array.isArray(data) ? data : [data];
+  const arrData = (Array.isArray(data) ? data : [data]).map((row) =>
+    row !== null && typeof row === 'object' ? (row as Record<string, unknown>) : {},
+  );
 
-  if (arrData.length === 0) {
+  const headers = [...new Set(arrData.flatMap((row) => Object.keys(row)))];
+
+  if (headers.length === 0) {
     console.log('No data to export');
     return;
   }
-
-  const headers = Object.keys(arrData[0]);
   const csvRows: string[] = [];
 
   const escape = (text: string): string => {

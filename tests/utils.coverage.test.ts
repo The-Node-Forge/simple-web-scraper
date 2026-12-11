@@ -42,10 +42,23 @@ describe('utils coverage gaps', () => {
     expect(console.log).not.toHaveBeenCalled();
   });
 
-  it('uses the first row for headers; missing keys become empty cells', () => {
-    exportToCSV([{ a: 1, b: 2 }, { a: 3 }, { b: 9, c: 'ignored' }], 'o.csv');
+  it('uses every key across rows as headers; missing keys become empty cells', () => {
+    exportToCSV([{ a: 1, b: 2 }, { a: 3 }, { b: 9, c: 'kept' }], 'o.csv');
 
-    expect(csv()).toBe(`"a","b"\n"1","2"\n"3",""\n"","9"`);
+    expect(csv()).toBe(`"a","b","c"\n"1","2",""\n"3","",""\n"","9","kept"`);
+  });
+
+  it('writes null or undefined rows as empty cells instead of throwing', () => {
+    exportToCSV([null, { a: 1 }, undefined], 'o.csv');
+
+    expect(csv()).toBe(`"a"\n""\n"1"\n""`);
+  });
+
+  it('treats rows with no keys at all as no data', () => {
+    exportToCSV([null, undefined], 'o.csv');
+
+    expect(fs.writeFileSync).not.toHaveBeenCalled();
+    expect(console.log).toHaveBeenCalledWith('No data to export');
   });
 
   it('keeps embedded newlines and commas inside quoted cells', () => {
