@@ -4,6 +4,14 @@ description: A detailed changelog.
 sidebar_position: 5
 ---
 
+### v2.1.1 - 2026-12-11
+
+**Bug Fixes:**
+
+- The `ScraperOptions` type is exported from the package, so TypeScript users can
+  type an options object (e.g. one enabling `blockPrivateNetworks`). Type-only;
+  runtime exports are unchanged.
+
 ### v2.1.0 - 2026-12-11
 
 **Security Updates:**
