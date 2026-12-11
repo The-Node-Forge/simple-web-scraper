@@ -1,4 +1,4 @@
-import puppeteer, { type HTTPRequest } from 'puppeteer';
+import puppeteer, { type HTTPRequest, type LaunchOptions } from 'puppeteer';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 
@@ -19,6 +19,11 @@ export interface ScraperOptions {
    * page makes. Enable when scraping URLs you don't control. Default `false`.
    */
   blockPrivateNetworks?: boolean;
+  /**
+   * Options passed to `puppeteer.launch()`, e.g. `{ args: ['--no-sandbox'] }` where
+   * Chrome's sandbox is unavailable (some Linux distros and containers). Puppeteer only.
+   */
+  launchOptions?: LaunchOptions;
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -59,6 +64,7 @@ export class WebScraper {
   private timeout: number;
   private rules: Record<string, string>;
   private blockPrivateNetworks: boolean;
+  private launchOptions?: LaunchOptions;
 
   constructor(options: ScraperOptions = {}) {
     this.usePuppeteer =
@@ -71,6 +77,8 @@ export class WebScraper {
     this.rules = options.rules || {};
 
     this.blockPrivateNetworks = options.blockPrivateNetworks ?? false;
+
+    this.launchOptions = options.launchOptions;
   }
 
   /**
@@ -98,7 +106,7 @@ export class WebScraper {
    * @returns A promise resolving to an object with extracted data.
    */
   private async scrapeWithPuppeteer(url: string): Promise<Record<string, unknown>> {
-    const browser = await puppeteer.launch();
+    const browser = await puppeteer.launch(this.launchOptions);
 
     try {
       const page = await browser.newPage();

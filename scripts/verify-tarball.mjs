@@ -8,6 +8,7 @@
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -39,7 +40,13 @@ try {
   run('npm', ['pack', '--pack-destination', dir], root);
   const tarball = readdirSync(dir).find((f) => f.endsWith('.tgz'));
   writeFileSync(path.join(dir, 'package.json'), '{"type":"module","private":true}');
-  run('npm', ['install', '--no-audit', '--no-fund', `./${tarball}`]);
+  // Packages a realistic consumer already has (e.g. @types/node, which Puppeteer's own
+  // types need), listed in tests/package/consumer-dev-deps.json.
+  const extrasFile = path.join(root, 'tests', 'package', 'consumer-dev-deps.json');
+  const extras = existsSync(extrasFile)
+    ? JSON.parse(readFileSync(extrasFile, 'utf8'))
+    : [];
+  run('npm', ['install', '--no-audit', '--no-fund', `./${tarball}`, ...extras]);
   cpSync(
     path.join(root, 'tests', 'package', 'isolated.ts'),
     path.join(dir, 'app.ts'),
@@ -54,6 +61,8 @@ try {
       run(tsc, [
         '--noEmit',
         '--strict',
+        '--target',
+        'es2022',
         '--module',
         module,
         '--moduleResolution',
