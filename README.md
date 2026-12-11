@@ -86,11 +86,35 @@ new WebScraper(options?: ScraperOptions)
 
 ## Props
 
-| Parameter      | Type                     | Description                                                     |
-| -------------- | ------------------------ | --------------------------------------------------------------- |
-| `usePuppeteer` | `boolean` (optional)     | Whether to use Puppeteer (default: `true`)                      |
-| `throttle`     | `number` (optional)      | Delay in milliseconds between requests (default: `1000`)        |
-| `rules`        | `Record<string, string>` | [CSS selectors defining data extraction rules](#rule-set-table) |
+| Parameter              | Type                     | Description                                                         |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------- |
+| `usePuppeteer`         | `boolean` (optional)     | Whether to use Puppeteer (default: `true`)                          |
+| `throttle`             | `number` (optional)      | Delay in milliseconds between requests (default: `1000`)            |
+| `rules`                | `Record<string, string>` | [CSS selectors defining data extraction rules](#rule-set-table)     |
+| `timeout`              | `number` (optional)      | Max time in ms for a page load or HTTP request (default: `30000`)   |
+| `blockPrivateNetworks` | `boolean` (optional)     | Refuse requests to internal addresses (default: `false`); see below |
+
+### Scraping URLs you don't control
+
+If URLs come from users or other untrusted input, set `blockPrivateNetworks: true`.
+Otherwise a URL such as `http://169.254.169.254/` (cloud metadata) or
+`http://localhost:6379/` lets callers reach services on your network through the
+scraper (SSRF).
+
+```typescript
+const scraper = new WebScraper({
+  blockPrivateNetworks: true,
+  rules: { title: 'h1' },
+});
+await scraper.scrape(userSuppliedUrl); // rejects for loopback, private, link-local, etc.
+```
+
+Every resolved address is checked, including redirects and, with Puppeteer, every
+request the page makes. Limitations: with Puppeteer, Chrome resolves DNS itself, so a
+host that changes its DNS answer between the check and Chrome's lookup (DNS
+rebinding) is not fully covered, and WebSocket traffic is not intercepted. For
+hostile input, also run the scraper with network egress rules that block internal
+ranges.
 
 ---
 
@@ -106,7 +130,9 @@ new WebScraper(options?: ScraperOptions)
 
 #### **`exportToCSV(data: any | any[], filePath: string): void`**
 
-- Exports the given data to a CSV file.
+- Exports the given data to a CSV file. Columns are every key found across the rows,
+  in first-seen order; rows missing a key, and `null`/`undefined` rows, get empty
+  cells.
 
 ---
 
