@@ -86,13 +86,27 @@ new WebScraper(options?: ScraperOptions)
 
 ## Props
 
-| Parameter              | Type                     | Description                                                         |
-| ---------------------- | ------------------------ | ------------------------------------------------------------------- |
-| `usePuppeteer`         | `boolean` (optional)     | Whether to use Puppeteer (default: `true`)                          |
-| `throttle`             | `number` (optional)      | Delay in milliseconds between requests (default: `1000`)            |
-| `rules`                | `Record<string, string>` | [CSS selectors defining data extraction rules](#rule-set-table)     |
-| `timeout`              | `number` (optional)      | Max time in ms for a page load or HTTP request (default: `30000`)   |
-| `blockPrivateNetworks` | `boolean` (optional)     | Refuse requests to internal addresses (default: `false`); see below |
+| Parameter              | Type                                 | Description                                                         |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------------- |
+| `usePuppeteer`         | `boolean` (optional)                 | Whether to use Puppeteer (default: `true`)                          |
+| `throttle`             | `number` (optional)                  | Delay in milliseconds between requests (default: `1000`)            |
+| `rules`                | `Record<string, string>`             | [CSS selectors defining data extraction rules](#rule-set-table)     |
+| `timeout`              | `number` (optional)                  | Max time in ms for a page load or HTTP request (default: `30000`)   |
+| `blockPrivateNetworks` | `boolean` (optional)                 | Refuse requests to internal addresses (default: `false`); see below |
+| `launchOptions`        | Puppeteer `LaunchOptions` (optional) | Passed to `puppeteer.launch()` (Puppeteer mode only); see below     |
+
+### Chrome launch options
+
+`launchOptions` is passed straight to `puppeteer.launch()`, e.g. to set a viewport or
+use an installed browser. On Linux distros that restrict unprivileged user namespaces
+(Ubuntu 23.10+) and in many containers, Chrome fails with `No usable sandbox!`.
+Prefer fixing the host (see
+[Chromium's note](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md));
+in a trusted, isolated environment you can instead disable the sandbox:
+
+```typescript
+const scraper = new WebScraper({ launchOptions: { args: ['--no-sandbox'] } });
+```
 
 ### Scraping URLs you don't control
 
