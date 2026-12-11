@@ -4,6 +4,18 @@ description: A detailed changelog.
 sidebar_position: 5
 ---
 
+### v2.3.0 - 2026-12-11
+
+**Features:**
+
+- New `launchOptions` option, passed to `puppeteer.launch()` (Puppeteer mode only):
+  set the viewport, `executablePath`, `headless`, or `args`. On Linux distros that
+  restrict unprivileged user namespaces (Ubuntu 23.10+) and in many containers,
+  Chrome fails with `No usable sandbox!`; see the README for the host fix, or use
+  `{ args: ['--no-sandbox'] }` in a trusted, isolated environment. Typed as
+  Puppeteer's `LaunchOptions`, which, like Puppeteer's own types, needs
+  `@types/node`. Omitting it keeps Puppeteer's defaults.
+
 ### v2.2.0 - 2026-12-11
 
 **Dependencies:**
